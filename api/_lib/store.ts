@@ -10,6 +10,11 @@ import type {
   LeadItem,
   PropertyItem,
 } from '../../src/types.js';
+import { SEED_IMOVEIS } from '../../src/data/seedImoveis.js';
+
+interface SeedState {
+  imoveisSeededV1?: boolean;
+}
 
 const DEFAULT_CONFIG: BrokerConfig = {
   nome: 'Trena Imóveis',
@@ -170,12 +175,74 @@ function writeJsonLocal<T>(filename: string, backupFilename: string, data: T): v
   fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
 }
 
+async function readSeedState(): Promise<SeedState> {
+  try {
+    if (hasBlobToken()) {
+      const { blobs } = await list({ prefix: 'seed-state.json' });
+      const exact = blobs.find((b) => b.pathname === 'seed-state.json');
+      if (!exact) return {};
+      const url = new URL(exact.url);
+      url.searchParams.set('_t', String(Date.now()));
+      const res = await fetch(url.toString(), { cache: 'no-store' });
+      if (!res.ok) return {};
+      return (await res.json()) as SeedState;
+    }
+    return readJsonLocal<SeedState>('seed-state.json', {});
+  } catch {
+    return {};
+  }
+}
+
+async function writeSeedState(state: SeedState): Promise<void> {
+  try {
+    if (hasBlobToken()) {
+      await put('seed-state.json', JSON.stringify(state, null, 2), {
+        access: 'public',
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: 'application/json',
+        cacheControlMaxAge: 60,
+      });
+    } else {
+      ensureLocalDirs();
+      const filePath = path.resolve(getWritableDataDir(), 'seed-state.json');
+      fs.writeFileSync(filePath, JSON.stringify(state, null, 2), 'utf8');
+    }
+  } catch {
+    // Non-blocking seed state persistence
+  }
+}
+
 export async function getImoveis(): Promise<PropertyItem[]> {
   if (hasBlobToken()) {
-    const seed = readBundledSeed<PropertyItem[]>('imoveis.json', []);
-    return readJsonFromBlob<PropertyItem[]>('imoveis.json', seed);
+    const existing = await readJsonFromBlob<PropertyItem[]>('imoveis.json', SEED_IMOVEIS);
+    if (Array.isArray(existing) && existing.length > 0) {
+      return existing;
+    }
+    const seedState = await readSeedState();
+    if (!seedState.imoveisSeededV1) {
+      await writeJsonToBlob('imoveis.json', 'imoveis.backup.json', SEED_IMOVEIS);
+      await writeSeedState({ ...seedState, imoveisSeededV1: true });
+      return SEED_IMOVEIS;
+    }
+    return Array.isArray(existing) ? existing : [];
   }
-  return readJsonLocal<PropertyItem[]>('imoveis.json', []);
+
+  const localItems = readJsonLocal<PropertyItem[]>('imoveis.json', SEED_IMOVEIS);
+  if (Array.isArray(localItems) && localItems.length > 0) {
+    return localItems;
+  }
+  const seedState = await readSeedState();
+  if (!seedState.imoveisSeededV1) {
+    try {
+      writeJsonLocal('imoveis.json', 'imoveis.backup.json', SEED_IMOVEIS);
+      await writeSeedState({ ...seedState, imoveisSeededV1: true });
+    } catch {
+      // Ephemeral fallback still returns bundled seed items
+    }
+    return SEED_IMOVEIS;
+  }
+  return Array.isArray(localItems) ? localItems : [];
 }
 
 export async function saveImoveis(items: PropertyItem[]): Promise<void> {
@@ -185,6 +252,7 @@ export async function saveImoveis(items: PropertyItem[]): Promise<void> {
   } else {
     writeJsonLocal('imoveis.json', 'imoveis.backup.json', sorted);
   }
+  await writeSeedState({ imoveisSeededV1: true });
 }
 
 export async function getEmpreendimentos(): Promise<DevelopmentItem[]> {

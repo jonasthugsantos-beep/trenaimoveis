@@ -1,5 +1,6 @@
 import { INITIAL_ANALYTICS, INITIAL_CONFIG } from '../types';
 import type { AnalyticsData, BrokerConfig, DevelopmentItem, LeadItem, PropertyItem } from '../types';
+import { SEED_IMOVEIS } from '../data/seedImoveis';
 import { captureAttribution } from './tracking';
 
 export async function fetchPublicData(): Promise<{
@@ -16,18 +17,18 @@ export async function fetchPublicData(): Promise<{
     ]);
 
     const config = cfgRes.ok ? ((await cfgRes.json()) as BrokerConfig) : INITIAL_CONFIG;
-    const imoveis = imvRes.ok ? ((await imvRes.json()) as PropertyItem[]) : [];
+    const imoveis = imvRes.ok ? ((await imvRes.json()) as PropertyItem[]) : SEED_IMOVEIS;
     const empreendimentos = empRes.ok ? ((await empRes.json()) as DevelopmentItem[]) : [];
 
     return {
       config: { ...INITIAL_CONFIG, ...config },
-      imoveis: Array.isArray(imoveis) ? imoveis : [],
+      imoveis: Array.isArray(imoveis) ? imoveis : SEED_IMOVEIS,
       empreendimentos: Array.isArray(empreendimentos) ? empreendimentos : [],
     };
   } catch {
     return {
       config: INITIAL_CONFIG,
-      imoveis: [],
+      imoveis: SEED_IMOVEIS,
       empreendimentos: [],
     };
   }
