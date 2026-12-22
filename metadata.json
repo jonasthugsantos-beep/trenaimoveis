@@ -1,0 +1,6 @@
+{
+  "name": "Trena Imóveis | Imobiliária",
+  "description": "Imóveis Alto Padrão em Mogi das Cruzes - SP. +16 anos de excelência e +700 imóveis vendidos nos últimos 15 anos. CRECI: 34723-J.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

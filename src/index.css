@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #FAF7F1;
+  --color-warm-white: #FFFDF9;
+  --color-sand: #EFE7DA;
+  --color-ink: #14161A;
+  --color-gold: #B08D4C;
+  --color-stone: #8A8378;
+
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --bg-ivory: #FAF7F1;
+  --bg-warm: #FFFDF9;
+  --bg-sand: #EFE7DA;
+  --text-ink: #14161A;
+  --accent-gold: #B08D4C;
+  --text-stone: #8A8378;
+}
+
+html {
+  background-color: #FAF7F1;
+  color: #14161A;
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #FAF7F1;
+  color: #14161A;
+  overflow-x: hidden;
+  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-serif-editorial {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.font-sans-editorial {
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.label-editorial {
+  font-family: "Manrope", sans-serif;
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* Zero-cost ambient warmth (replaced heavy SVG feTurbulence filter for 60fps mobile speed) */
+.film-grain {
+  background: radial-gradient(ellipse at 50% 0%, rgba(176, 141, 76, 0.045), transparent 65%);
+  pointer-events: none;
+}
+
+/* Pure GPU marquee animation */
+@keyframes trenaMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  animation: trenaMarquee 32s linear infinite;
+  will-change: transform;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Rolling nav link text hover */
+.rolling-link {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1.25;
+}
+.rolling-link-inner {
+  display: block;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rolling-link:hover .rolling-link-inner {
+  transform: translateY(-100%);
+}
+.rolling-link-clone {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+}
+
+/* Underline draw */
+.gold-underline {
+  position: relative;
+}
+.gold-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 1px;
+  background-color: #B08D4C;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gold-underline:hover::after,
+.gold-underline:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Split line clip */
+.line-mask {
+  overflow: hidden;
+  display: block;
+}
+
+/* Hollow serif marquee stroke */
+.marquee-hollow {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(20, 22, 26, 0.22);
+}
+
+/* Architectural intro shimmer sweep */
+@keyframes introLightSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.intro-sweep {
+  animation: introLightSweep 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Content visibility hint for off-screen sections */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 600px;
+}
+
+/* Accessibility focus */
+:focus-visible {
+  outline: 2px solid #B08D4C;
+  outline-offset: 3px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
